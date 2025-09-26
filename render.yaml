@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: explanogen-api
+    env: python
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "cd explanogen && python manage.py migrate && python manage.py runserver 0.0.0.0:$PORT"
+    healthCheckPath: /api/health/
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: "*"

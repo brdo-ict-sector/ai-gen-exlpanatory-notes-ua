@@ -6,6 +6,13 @@ __pycache__/
 # C extensions
 *.so
 
+# Claude code files
+.claudeignore
+.claude/
+
+DEPLOYMENT.md
+
+
 # Distribution / packaging
 .Python
 build/
@@ -60,6 +67,16 @@ cover/
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
+/static/
+/media/
+staticfiles/
+
+# Project specific
+explanogen/media/
+explanogen/staticfiles/
+
+# Don't ignore dist folder as it contains our GitHub Pages static frontend
+!dist/
 
 # Flask stuff:
 instance/

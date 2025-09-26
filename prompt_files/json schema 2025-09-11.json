@@ -1,0 +1,366 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.org/ua-explanatory-note.schema.json",
+  "title": "Пояснювальна записка — шаблон",
+  "description": "Структура пояснювальної записки до проєкту акта (Україна). Відповідає пунктам 1–8 шаблону та блоку підписів; пункти 6–8 включаються у разі потреби.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "description": "Службова інформація для ідентифікації проєкту.",
+      "additionalProperties": false,
+      "properties": {
+        "producing_body": {
+          "type": "string",
+          "description": "Орган-розробник або ініціатор (наприклад, КМУ, міністерство, народний депутат)."
+        },
+        "act_type": {
+          "type": "string",
+          "description": "Тип акта (закон, постанова, розпорядження тощо)."
+        },
+        "bill_id": {
+          "type": "string",
+          "description": "Реєстраційний номер/ідентифікатор проєкту (за наявності)."
+        },
+        "draft_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Дата підготовки пояснювальної записки (YYYY-MM-DD)."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["uk", "en"],
+          "default": "uk"
+        },
+        "version": {
+          "type": "string",
+          "description": "Внутрішня версія/редакція документа."
+        }
+      }
+    },
+    "project_title": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Назва проєкту акта."
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "minLength": 10,
+          "description": "1. Мета прийняття акта (одним реченням — очікуваний результат)."
+        },
+        "justification": {
+          "type": "string",
+          "minLength": 30,
+          "description": "2. Обґрунтування необхідності (підстава розроблення, суть проблеми та причини)."
+        },
+        "main_provisions": {
+          "type": "string",
+          "minLength": 30,
+          "description": "3. Основні положення та механізм реалізації."
+        },
+        "legal_aspects": {
+          "type": "object",
+          "description": "4. Правові аспекти.",
+          "additionalProperties": false,
+          "properties": {
+            "legal_basis": {
+              "type": "array",
+              "description": "Перелік актів, що є правовою підставою розроблення.",
+              "items": { "type": "string", "minLength": 3 }
+            },
+            "related_acts": {
+              "type": "array",
+              "description": "Інші нормативно-правові акти у відповідній сфері.",
+              "items": { "type": "string", "minLength": 3 }
+            },
+            "narrative": {
+              "type": "string",
+              "description": "Текстовий виклад правових аспектів (за потреби)."
+            }
+          },
+          "anyOf": [
+            { "required": ["legal_basis"] },
+            { "required": ["narrative"] }
+          ]
+        },
+        "financial_economic": {
+          "type": "object",
+          "description": "5. Фінансово-економічне обґрунтування.",
+          "additionalProperties": false,
+          "properties": {
+            "requires_budget_funding": { "type": "boolean" },
+            "budget_impact": {
+              "type": "object",
+              "description": "Оцінка впливу на державний/місцеві бюджети (значення можуть бути приблизними).",
+              "additionalProperties": false,
+              "properties": {
+                "currency": { "type": "string", "default": "UAH" },
+                "state_budget": {
+                  "type": "object",
+                  "properties": {
+                    "revenue_change": { "type": "number" },
+                    "expenditure_change": { "type": "number" }
+                  },
+                  "additionalProperties": false
+                },
+                "local_budgets": {
+                  "type": "object",
+                  "properties": {
+                    "revenue_change": { "type": "number" },
+                    "expenditure_change": { "type": "number" }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "assumptions": { "type": "string", "description": "Ключові припущення для розрахунків." },
+            "calculations_attached": { "type": "boolean", "description": "Чи додано розрахунки згідно з Регламентом." },
+            "no_additional_funding_note": {
+              "type": "string",
+              "description": "Якщо фінансування не потрібне — окрема вказівка."
+            }
+          }
+        },
+        "stakeholders_position": {
+          "type": "object",
+          "description": "6. Позиція заінтересованих сторін (за потреби).",
+          "additionalProperties": false,
+          "properties": {
+            "public_consultations_held": { "type": "boolean" },
+            "consultations_summary": {
+              "type": "string",
+              "description": "Узагальнена інформація про враховані/невраховані зауваження. Має починатися з встановленої формули.",
+              "pattern": "^Законопроєкт винесено на громадське обговорення з урахуванням вимог Закону України «Про засади державної регуляторної політики у сфері господарської діяльності» та Порядку проведення консультацій з громадськістю з питань формування та реалізації державної політики, затвердженого постановою Кабінету Міністрів України від 03\\.11\\.2010 № 996 \\(https://mof\\.gov\\.ua/uk/draft_regulatory_acts_for_discussion_in_2025-819\\)\\."
+            },
+            "comments_review": {
+              "type": "array",
+              "description": "Перелік зауважень та статус їх урахування.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "stakeholder": { "type": "string" },
+                  "comment_summary": { "type": "string" },
+                  "accepted": { "type": "boolean" },
+                  "rationale": { "type": "string" }
+                },
+                "required": ["stakeholder", "comment_summary", "accepted"]
+              }
+            },
+            "scientific_committee_review": {
+              "type": "object",
+              "description": "Для сфери науки/НТД — інформація щодо Наукового комітету.",
+              "additionalProperties": false,
+              "properties": {
+                "relates_to_science": {
+                  "type": "boolean",
+                  "description": "Чи стосується проєкт акта сфери наукової та науково-технічної діяльності."
+                },
+                "sent_for_review": { "type": "boolean" },
+                "recommendations_reflected": { "type": "string" },
+                "non_science_scope_note": {
+                  "type": "string",
+                  "description": "Обов’язкова заява, якщо акт НЕ стосується науки/НТД: «Проєкт акта не стосується сфери наукової та науково-технічної діяльності, тому не надсилався на розгляд Науковому комітету Національної ради з питань розвитку науки і технологій.»"
+                }
+              }
+            }
+          }
+        },
+        "compliance_assessment": {
+          "type": "object",
+          "description": "7. Оцінка відповідності (наявність/відсутність положень та деталі).",
+          "additionalProperties": false,
+          "properties": {
+            "eu_integration": {
+              "type": "object",
+              "properties": {
+                "present": { "type": "boolean" },
+                "details": { "type": "string" }
+              },
+              "additionalProperties": false
+            },
+            "echr_rights": {
+              "type": "object",
+              "properties": {
+                "present": { "type": "boolean" },
+                "details": { "type": "string" }
+              },
+              "additionalProperties": false
+            },
+            "gender_equality": {
+              "type": "object",
+              "properties": {
+                "present": { "type": "boolean" },
+                "details": { "type": "string" }
+              },
+              "additionalProperties": false
+            },
+            "anti_corruption_risks": {
+              "type": "object",
+              "properties": {
+                "present": { "type": "boolean" },
+                "details": { "type": "string" }
+              },
+              "additionalProperties": false
+            },
+            "discrimination_risk": {
+              "type": "object",
+              "properties": {
+                "present": { "type": "boolean" },
+                "details": { "type": "string" }
+              },
+              "additionalProperties": false
+            },
+            "public_expertise_results": {
+              "type": "string",
+              "description": "Результати громадської антикорупційної/антидискримінаційної/гендерно-правової експертизи (за наявності)."
+            }
+          }
+        },
+        "expected_results": {
+          "type": "object",
+          "description": "8. Прогноз результатів, показники ефективності, ризики та впливи.",
+          "additionalProperties": false,
+          "properties": {
+            "forecast": { "type": "string", "description": "Прогноз очікуваних результатів." },
+            "metrics": {
+              "type": "array",
+              "description": "Критерії/показники оцінки ефективності.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": { "type": "string" },
+                  "baseline": { "type": ["number", "string"] },
+                  "target": { "type": ["number", "string"] },
+                  "unit": { "type": "string" },
+                  "target_date": { "type": "string", "format": "date" }
+                },
+                "required": ["name", "target"]
+              }
+            },
+            "risks": {
+              "type": "array",
+              "description": "Можливі ризики та шляхи мінімізації.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "risk": { "type": "string" },
+                  "likelihood": { "type": "string", "enum": ["low", "medium", "high"] },
+                  "impact": { "type": "string", "enum": ["low", "medium", "high"] },
+                  "mitigation": { "type": "string" }
+                },
+                "required": ["risk"]
+              }
+            },
+            "impacts": {
+              "type": "object",
+              "description": "Окреме висвітлення спеціальних впливів (згідно з шаблоном).",
+              "additionalProperties": false,
+              "properties": {
+                "market_environment": { "type": "string" },
+                "regional_development": { "type": "string" },
+                "local_governance_capacity": { "type": "string" },
+                "labor_market": { "type": "string" },
+                "public_health": { "type": "string" },
+                "environment": { "type": "string" },
+                "other": { "type": "string" }
+              }
+            },
+            "stakeholder_impact_table": {
+              "type": "array",
+              "description": "Таблиця впливу на заінтересовані сторони (за наявності).",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "stakeholder": { "type": "string" },
+                  "impact": { "type": "string" },
+                  "explanation": { "type": "string" }
+                },
+                "required": ["stakeholder", "impact"]
+              }
+            }
+          }
+        }
+      },
+      "required": ["purpose", "justification", "main_provisions", "legal_aspects", "financial_economic"]
+    },
+    "signatures": {
+      "type": "object",
+      "description": "Підписи та реквізити.",
+      "additionalProperties": false,
+      "properties": {
+        "head_office_title": { "type": "string", "description": "Найменування посади керівника органу-розробника." },
+        "signature": { "type": "string", "description": "Підпис (текстовий маркер або ім’я підписанта)." },
+        "full_name": { "type": "string", "description": "Власне ім’я та прізвище." },
+        "date": { "type": "string", "format": "date", "description": "Дата підписання (YYYY-MM-DD)." }
+      }
+    }
+  },
+"required": ["project_title", "sections"],
+  "allOf": [
+    {
+      "if": {
+        "properties": { "metadata": { "properties": { "producing_body": { "const": "Кабінет Міністрів України" } } } }
+      },
+      "then": {
+        "description": "Для проєкту розпорядження/постанови КМУ розділи 1–5 є обов’язковими; 6–8 — за потреби.",
+        "properties": {
+          "sections": {
+            "required": ["purpose", "justification", "main_provisions", "legal_aspects", "financial_economic"]
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "metadata": {
+        "producing_body": "Міністерство економіки України",
+        "act_type": "постанова",
+        "bill_id": "Проєкт №XXXX",
+        "draft_date": "2025-09-10",
+        "language": "uk"
+      },
+      "project_title": "Про внесення змін до ...",
+      "sections": {
+        "purpose": "Досягти ...",
+        "justification": "Проєкт розроблено на виконання ...",
+        "main_provisions": "Проєкт передбачає ...",
+        "legal_aspects": {
+          "legal_basis": ["Закон України «…» від … № …"],
+          "related_acts": ["Постанова КМУ від … № …"]
+        },
+        "financial_economic": {
+          "requires_budget_funding": false,
+          "no_additional_funding_note": "Реалізація не потребує додаткового фінансування."
+        },
+        "stakeholders_position": {
+          "public_consultations_held": true,
+          "consultations_summary": "Враховано X із Y пропозицій."
+        },
+        "compliance_assessment": {
+          "eu_integration": { "present": true, "details": "Виконує зобов’язання за ..." },
+          "anti_corruption_risks": { "present": false }
+        },
+        "expected_results": {
+          "forecast": "Очікується ...",
+          "metrics": [{ "name": "Показник A", "baseline": 0, "target": 100, "unit": "од.", "target_date": "2026-12-31" }],
+          "risks": [{ "risk": "Затримка імплементації", "likelihood": "medium", "impact": "high", "mitigation": "Проміжні KPI" }]
+        }
+      },
+      "signatures": {
+        "head_office_title": "Міністр економіки України",
+        "full_name": "Ім'я Прізвище",
+        "date": "2025-09-10"
+      }
+    }
+  ]
+}

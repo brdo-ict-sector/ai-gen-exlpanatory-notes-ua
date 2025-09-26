@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор пояснювальних записок</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+            gap: 20px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+            border-radius: 25px;
+            background: #f8f9fa;
+            color: #6c757d;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .step.completed {
+            background: #28a745;
+            color: white;
+        }
+
+        .step-number {
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+            font-size: 0.8rem;
+        }
+
+        .upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f0f8ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #e3f2fd;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .model-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .model-option {
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .model-option:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .model-option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        }
+
+        .model-option h3 {
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .model-option p {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #e9ecef;
+            border-radius: 2px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .generated-note {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+
+        .section-content {
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .section-actions {
+            padding: 15px 20px;
+            border-top: 1px solid #e9ecef;
+            background: #f8f9fa;
+            display: flex;
+            gap: 10px;
+        }
+
+        .regenerate-form {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f0f8ff;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .regenerate-form.active {
+            display: block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d1edff;
+            border: 1px solid #b3d9ff;
+            color: #0c5460;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f1aeb5;
+            color: #721c24;
+        }
+
+        .alert-info {
+            background: #cce7ff;
+            border: 1px solid #99d6ff;
+            color: #055160;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .main-card {
+                padding: 20px;
+            }
+
+            .model-selector {
+                grid-template-columns: 1fr;
+            }
+
+            .step-indicator {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Генератор пояснювальних записок</h1>
+            <p>Створення пояснювальних записок до законопроєктів за допомогою ШІ</p>
+        </div>
+
+        <div class="main-card">
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step active" id="step1">
+                    <span class="step-number">1</span>
+                    Завантаження
+                </div>
+                <div class="step" id="step2">
+                    <span class="step-number">2</span>
+                    Модель ШІ
+                </div>
+                <div class="step" id="step3">
+                    <span class="step-number">3</span>
+                    Генерація
+                </div>
+                <div class="step" id="step4">
+                    <span class="step-number">4</span>
+                    Редагування
+                </div>
+            </div>
+
+            <!-- Alerts -->
+            <div id="alerts"></div>
+
+            <!-- Step 1: File Upload -->
+            <div id="upload-section">
+
+                <div class="upload-area" id="upload-area">
+                    <div class="upload-icon">📄</div>
+                    <h3>Перетягніть файл сюди або натисніть для вибору</h3>
+                    <p>Підтримуються формати: .doc, .docx, .pdf, .txt</p>
+                    <p>Максимальний розмір: 10 МБ</p>
+                    <input type="file" id="file-input" style="display: none;" accept=".doc,.docx,.pdf,.txt">
+                </div>
+
+                <div id="file-info" class="hidden">
+                    <p><strong>Обраний файл:</strong> <span id="file-name"></span></p>
+                    <p><strong>Розмір:</strong> <span id="file-size"></span></p>
+                </div>
+
+                <button id="upload-btn" class="btn btn-primary" style="width: 100%;" disabled>
+                    Завантажити файл
+                </button>
+            </div>
+
+            <!-- Step 2: Model Selection -->
+            <div id="model-section" class="hidden">
+                <h3>Оберіть модель для генерації</h3>
+                <div class="model-selector">
+                    <div class="model-option" data-model="claude-sonnet-4">
+                        <h3>Claude Sonnet 4</h3>
+                        <p>Швидка та ефективна модель для повсякденного використання</p>
+                    </div>
+                    <div class="model-option" data-model="claude-opus-4">
+                        <h3>Claude Opus 4.1</h3>
+                        <p>Потужна модель для складних завдань</p>
+                    </div>
+                    <div class="model-option" data-model="grok-4">
+                        <h3>Grok 4</h3>
+                        <p>Інноваційна модель від xAI для творчих завдань</p>
+                    </div>
+                    <div class="model-option" data-model="gpt-5">
+                        <h3>GPT-5</h3>
+                        <p>Найновіша модель від OpenAI</p>
+                    </div>
+                </div>
+                <button id="generate-btn" class="btn btn-primary" style="width: 100%;" disabled>
+                    Створити пояснювальну записку
+                </button>
+            </div>
+
+            <!-- Step 3: Generation Progress -->
+            <div id="generation-section" class="hidden">
+                <h3>Генерація пояснювальної записки</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <p id="generation-status">Обробка файлу...</p>
+            </div>
+
+            <!-- Step 4: Edit Generated Note -->
+            <div id="editing-section" class="hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3>Пояснювальна записка</h3>
+                    <div>
+                        <button id="download-docx" class="btn btn-success">Завантажити DOCX</button>
+                    </div>
+                </div>
+                <div id="generated-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class ExplanogenApp {
+            constructor() {
+                this.currentStep = 1;
+                this.billId = null;
+                this.explanatoryNoteId = null;
+                this.selectedModel = null;
+                this.selectedFile = null;
+                
+                this.initEventListeners();
+            }
+
+            initEventListeners() {
+                // File upload
+                const uploadArea = document.getElementById('upload-area');
+                const fileInput = document.getElementById('file-input');
+                
+                uploadArea.addEventListener('click', () => fileInput.click());
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.add('dragover');
+                });
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.classList.remove('dragover');
+                });
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.remove('dragover');
+                    this.handleFileSelect(e.dataTransfer.files[0]);
+                });
+                
+                fileInput.addEventListener('change', (e) => {
+                    this.handleFileSelect(e.target.files[0]);
+                });
+
+                // Upload button
+                document.getElementById('upload-btn').addEventListener('click', () => {
+                    this.uploadFile();
+                });
+
+                // Model selection
+                document.querySelectorAll('.model-option').forEach(option => {
+                    option.addEventListener('click', () => {
+                        this.selectModel(option.dataset.model);
+                    });
+                });
+
+                // Generate button
+                document.getElementById('generate-btn').addEventListener('click', () => {
+                    this.generateExplanatoryNote();
+                });
+
+                // Download buttons
+                document.getElementById('download-docx').addEventListener('click', () => {
+                    this.downloadDocument('docx');
+                });
+            }
+
+            handleFileSelect(file) {
+                if (!file) return;
+
+                // Validate file
+                const allowedTypes = ['.doc', '.docx', '.pdf', '.txt'];
+                const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+                
+                if (!allowedTypes.includes(fileExt)) {
+                    this.showAlert('error', 'Непідтримуваний формат файлу. Оберіть файл у форматі .doc, .docx, .pdf або .txt');
+                    return;
+                }
+
+                if (file.size > 10 * 1024 * 1024) {
+                    this.showAlert('error', 'Файл завеликий. Максимальний розмір: 10 МБ');
+                    return;
+                }
+
+                this.selectedFile = file;
+                
+                // Show file info
+                document.getElementById('file-name').textContent = file.name;
+                document.getElementById('file-size').textContent = this.formatFileSize(file.size);
+                document.getElementById('file-info').classList.remove('hidden');
+                
+                // Enable upload button if title is provided
+                this.updateUploadButton();
+            }
+
+            updateUploadButton() {
+                const uploadBtn = document.getElementById('upload-btn');
+                uploadBtn.disabled = !this.selectedFile;
+            }
+
+            async uploadFile() {
+                if (!this.selectedFile) return;
+
+                const formData = new FormData();
+                // Use filename without extension as title
+                const title = this.selectedFile.name.replace(/\.[^/.]+$/, "");
+                formData.append('title', title);
+                formData.append('file', this.selectedFile);
+
+                try {
+                    this.showLoading('upload-btn', 'Завантажується...');
+                    
+                    const response = await fetch('/api/bills/', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (!response.ok) throw new Error('Upload failed');
+
+                    const data = await response.json();
+                    this.billId = data.id;
+                    
+                    this.showAlert('success', 'Файл успішно завантажено та оброблено!');
+                    this.nextStep();
+                    
+                } catch (error) {
+                    this.showAlert('error', 'Помилка завантаження файлу: ' + error.message);
+                } finally {
+                    this.hideLoading('upload-btn', 'Завантажити файл');
+                }
+            }
+
+            selectModel(model) {
+                this.selectedModel = model;
+                
+                // Update UI
+                document.querySelectorAll('.model-option').forEach(option => {
+                    option.classList.remove('selected');
+                });
+                document.querySelector(`[data-model="${model}"]`).classList.add('selected');
+                
+                document.getElementById('generate-btn').disabled = false;
+            }
+
+            async generateExplanatoryNote() {
+                if (!this.billId || !this.selectedModel) return;
+
+                try {
+                    this.nextStep();
+                    this.updateProgress(10, 'Починаємо генерацію...');
+
+                    const response = await fetch('/api/explanatory-notes/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            bill_id: this.billId,
+                            model_choice: this.selectedModel
+                        })
+                    });
+
+                    if (!response.ok) throw new Error('Generation failed');
+
+                    const data = await response.json();
+                    this.explanatoryNoteId = data.id;
+
+                    // Poll for completion
+                    this.pollGenerationStatus();
+
+                } catch (error) {
+                    this.showAlert('error', 'Помилка генерації: ' + error.message);
+                }
+            }
+
+            async pollGenerationStatus() {
+                const maxAttempts = 30;
+                let attempts = 0;
+
+                const poll = async () => {
+                    try {
+                        const response = await fetch(`/api/explanatory-notes/${this.explanatoryNoteId}/`);
+                        const data = await response.json();
+
+                        if (data.status === 'completed') {
+                            this.updateProgress(100, 'Генерацію завершено!');
+                            setTimeout(() => {
+                                this.displayGeneratedNote(data);
+                                this.nextStep();
+                            }, 1000);
+                            return;
+                        }
+
+                        if (data.status === 'error') {
+                            throw new Error(data.error_message || 'Generation error');
+                        }
+
+                        // Update progress
+                        const progress = Math.min(90, 20 + (attempts * 3));
+                        this.updateProgress(progress, 'Генеруємо пояснювальну записку...');
+
+                        attempts++;
+                        if (attempts < maxAttempts) {
+                            setTimeout(poll, 2000);
+                        } else {
+                            throw new Error('Generation timeout');
+                        }
+
+                    } catch (error) {
+                        this.showAlert('error', 'Помилка перевірки статусу: ' + error.message);
+                    }
+                };
+
+                poll();
+            }
+
+            displayGeneratedNote(noteData) {
+                const container = document.getElementById('generated-content');
+                container.innerHTML = '';
+
+                noteData.paragraphs.forEach(paragraph => {
+                    const sectionCard = this.createSectionCard(paragraph);
+                    container.appendChild(sectionCard);
+                });
+            }
+
+            createSectionCard(paragraph) {
+                const card = document.createElement('div');
+                card.className = 'section-card';
+                card.innerHTML = `
+                    <div class="section-header">
+                        <span>${paragraph.section_name}</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="paragraph-content">${this.formatContent(paragraph.current_content)}</div>
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn-secondary" onclick="app.toggleRegenerateForm('${paragraph.id}')">
+                            Редагувати
+                        </button>
+                    </div>
+                    <div class="regenerate-form" id="regen-${paragraph.id}">
+                        <div class="form-group">
+                            <label>Опис змін (необов'язково):</label>
+                            <textarea class="form-control" rows="3" placeholder="Опишіть, як саме потрібно змінити цей розділ..."></textarea>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-primary" onclick="app.regenerateParagraph('${paragraph.id}')">
+                                Згенерувати
+                            </button>
+                            <button class="btn btn-secondary" onclick="app.toggleRegenerateForm('${paragraph.id}')">
+                                Скасувати
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return card;
+            }
+
+            toggleRegenerateForm(paragraphId) {
+                const form = document.getElementById(`regen-${paragraphId}`);
+                form.classList.toggle('active');
+            }
+
+            async regenerateParagraph(paragraphId) {
+                const form = document.getElementById(`regen-${paragraphId}`);
+                const textarea = form.querySelector('textarea');
+                const userPrompt = textarea.value.trim();
+
+                try {
+                    const button = form.querySelector('.btn-primary');
+                    this.showLoading(button, 'Генеруємо...');
+
+                    const response = await fetch('/api/regenerate-paragraph/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            paragraph_id: paragraphId,
+                            user_prompt: userPrompt,
+                            model_choice: this.selectedModel
+                        })
+                    });
+
+                    if (!response.ok) throw new Error('Regeneration failed');
+
+                    const data = await response.json();
+                    
+                    // Update paragraph content
+                    const card = form.closest('.section-card');
+                    const contentDiv = card.querySelector('.paragraph-content');
+                    contentDiv.innerHTML = this.formatContent(data.current_content);
+                    
+                    // Close form
+                    form.classList.remove('active');
+                    textarea.value = '';
+                    
+                    this.showAlert('success', 'Розділ успішно згенеровано!');
+
+                } catch (error) {
+                    this.showAlert('error', 'Помилка генерації: ' + error.message);
+                } finally {
+                    const button = form.querySelector('.btn-primary');
+                    this.hideLoading(button, 'Згенерувати');
+                }
+            }
+
+            async downloadDocument(format) {
+                try {
+                    const response = await fetch('/api/export-document/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            explanatory_note_id: this.explanatoryNoteId,
+                            format: format
+                        })
+                    });
+
+                    if (!response.ok) throw new Error('Export failed');
+
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `poyasnyuvalna_zapyska.${format}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+
+                } catch (error) {
+                    this.showAlert('error', 'Помилка завантаження: ' + error.message);
+                }
+            }
+
+            nextStep() {
+                // Hide current step
+                document.getElementById(`upload-section`).classList.add('hidden');
+                document.getElementById(`model-section`).classList.add('hidden');
+                document.getElementById(`generation-section`).classList.add('hidden');
+                document.getElementById(`editing-section`).classList.add('hidden');
+
+                // Update step indicator
+                document.querySelectorAll('.step').forEach(step => {
+                    step.classList.remove('active');
+                });
+                
+                if (this.currentStep > 1) {
+                    document.getElementById(`step${this.currentStep - 1}`).classList.add('completed');
+                }
+
+                // Show next step
+                if (this.currentStep === 1) {
+                    document.getElementById('model-section').classList.remove('hidden');
+                    document.getElementById('step2').classList.add('active');
+                    this.currentStep = 2;
+                } else if (this.currentStep === 2) {
+                    document.getElementById('generation-section').classList.remove('hidden');
+                    document.getElementById('step3').classList.add('active');
+                    this.currentStep = 3;
+                } else if (this.currentStep === 3) {
+                    document.getElementById('editing-section').classList.remove('hidden');
+                    document.getElementById('step4').classList.add('active');
+                    this.currentStep = 4;
+                }
+            }
+
+            updateProgress(percentage, message) {
+                document.getElementById('progress-fill').style.width = percentage + '%';
+                document.getElementById('generation-status').textContent = message;
+            }
+
+            showAlert(type, message) {
+                const alertsContainer = document.getElementById('alerts');
+                const alert = document.createElement('div');
+                alert.className = `alert alert-${type}`;
+                alert.textContent = message;
+                
+                alertsContainer.appendChild(alert);
+                
+                // Auto-remove after 5 seconds
+                setTimeout(() => {
+                    if (alert.parentNode) {
+                        alert.parentNode.removeChild(alert);
+                    }
+                }, 5000);
+            }
+
+            showLoading(button, text) {
+                if (typeof button === 'string') {
+                    button = document.getElementById(button);
+                }
+                button.innerHTML = `<div class="loading"></div>${text}`;
+                button.disabled = true;
+            }
+
+            hideLoading(button, text) {
+                if (typeof button === 'string') {
+                    button = document.getElementById(button);
+                }
+                button.innerHTML = text;
+                button.disabled = false;
+            }
+
+            formatContent(content) {
+                return content.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>');
+            }
+
+            formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+        }
+
+        // Initialize app when DOM is loaded
+        let app;
+        document.addEventListener('DOMContentLoaded', () => {
+            app = new ExplanogenApp();
+            
+        });
+    </script>
+</body>
+</html>
